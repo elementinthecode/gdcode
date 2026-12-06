@@ -1,0 +1,46 @@
+{
+  "geode": "5.11.2",
+  "gd": {
+    "win": "2.2081"
+  },
+  "id": "elementinthecode.elements-tools",
+  "name": "Elements Tools",
+  "version": "v1.0.0",
+  "developer": "elementinthecode",
+  "description": "A lightweight Geometry Dash utility mod with a configurable input buffer and conservative rendering fast-outs.",
+  "tags": [
+    "gameplay",
+    "utility",
+    "performance"
+  ],
+  "links": {
+    "source": "https://github.com/elementinthecode/gdcode"
+  },
+  "settings": {
+    "performance-enabled": {
+      "name": "Enable Performance Optimization",
+      "description": "Skips sprite draw calls that cannot produce visible pixels (zero opacity, zero scale, or empty bounds). Does not change physics or FPS limits.",
+      "type": "bool",
+      "default": true
+    },
+    "input-buffer-enabled": {
+      "name": "Enable Input Buffer",
+      "description": "For landing-based modes, holds a jump press until the player lands or the buffer window expires. The status indicator appears automatically while enabled.",
+      "type": "bool",
+      "default": true
+    },
+    "input-buffer-window": {
+      "name": "Input Buffer Window (ms)",
+      "description": "Maximum time to hold a landing-mode input. Lower values are more conservative.",
+      "type": "int",
+      "default": 150,
+      "min": 25,
+      "max": 500,
+      "control": {
+        "arrows": true,
+        "slider": true,
+        "slider-step": 25
+      }
+    }
+  }
+}
