@@ -39,9 +39,14 @@ jobs:
 
           $sdk = Join-Path $env:GITHUB_WORKSPACE "geode-sdk"
           geode sdk install $sdk
+
+          # The CLI installer updates its own configuration, but does not
+          # export GEODE_SDK into this already-running PowerShell process.
+          $env:GEODE_SDK = $sdk
+          "GEODE_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
           geode sdk update 5.11.2
           geode sdk install-binaries --platform windows --version 5.11.2
-          "GEODE_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Configure
         run: cmake -S . -B build -A x64
