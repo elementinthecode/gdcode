@@ -12,5 +12,5 @@ jobs:
       - uses: geode-sdk/build-geode-mod-docker@v1
         with:
           target: win
-          sdk: latest
+          sdk: "5.11"
           upload: true
