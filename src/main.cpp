@@ -83,7 +83,6 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
 
         bool landingMode = !player->m_isShip && !player->m_isBird &&
                            !player->m_isDart && !player->m_isSwing;
-
         if (!landingMode) {
             GJBaseGameLayer::handleButton(down, button, isPlayer1);
             return;
@@ -118,6 +117,13 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
     void update(float dt) {
         GJBaseGameLayer::update(dt);
 
+        // A buffered press whose physical release happened in midair becomes
+        // a short tap: release it on the following gameplay update.
+        if (g_releaseBufferedTap) {
+            g_releaseBufferedTap = false;
+            GJBaseGameLayer::handleButton(false, kJumpButton, true);
+        }
+
         if (!g_bufferPending) {
             updateStatus();
             return;
@@ -140,8 +146,6 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
             g_ticksRemaining = 0;
             GJBaseGameLayer::handleButton(true, kJumpButton, true);
             if (!g_userHoldingJump) {
-                // If the user already released while airborne, make the
-                // buffered press a one-tick tap instead of leaving it held.
                 g_releaseBufferedTap = true;
             }
             updateStatus();
