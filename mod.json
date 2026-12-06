@@ -34,7 +34,7 @@
       "description": "Number of gameplay update ticks to keep an airborne jump press buffered.",
       "type": "string",
       "default": "8",
-      "one-of": ["2", "4", "8", "16", "32"]
+      "one-of": ["2", "4", "8", "16", "32", "64", "128", "256"]
     }
   }
 }
