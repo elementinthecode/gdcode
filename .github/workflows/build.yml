@@ -21,9 +21,22 @@ jobs:
           if (-not $cli) { throw "Geode CLI executable was not found in the release archive." }
           $cli.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Install Geode SDK 5.11.2
+      - name: Prepare CLI profile and install Geode SDK 5.11.2
         shell: pwsh
         run: |
+          $geodeRoot = Join-Path $env:LOCALAPPDATA "Geode"
+          New-Item -ItemType Directory -Force -Path $geodeRoot | Out-Null
+          @{
+            "current-profile" = "CI"
+            "profiles" = @(@{
+              "name" = "CI"
+              "gd-path" = (Join-Path $env:RUNNER_TEMP "GeometryDash.exe")
+              "platform" = "win"
+            })
+            "sdk-nightly" = $false
+            "sdk-version" = $null
+          } | ConvertTo-Json -Depth 10 | Set-Content -Path (Join-Path $geodeRoot "config.json")
+
           $sdk = Join-Path $env:GITHUB_WORKSPACE "geode-sdk"
           geode sdk install $sdk
           geode sdk update 5.11.2
