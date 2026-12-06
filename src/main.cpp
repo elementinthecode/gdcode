@@ -2,14 +2,12 @@
 #include <Geode/modify/CCSprite.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
-#include <algorithm>
 #include <string>
 
 using namespace geode::prelude;
 
 namespace {
 constexpr int kJumpButton = 1;
-
 bool g_bufferPending = false;
 bool g_userHoldingJump = false;
 bool g_releaseBufferedTap = false;
@@ -24,7 +22,8 @@ int configuredBufferTicks() {
     auto value = Mod::get()->getSettingValue<std::string>("input-buffer-ticks");
     try {
         int ticks = std::stoi(value);
-        if (ticks == 2 || ticks == 4 || ticks == 8 || ticks == 16 || ticks == 32) {
+        if (ticks == 2 || ticks == 4 || ticks == 8 || ticks == 16 ||
+            ticks == 32 || ticks == 64 || ticks == 128 || ticks == 256) {
             return ticks;
         }
     } catch (...) {}
@@ -36,7 +35,6 @@ void updateStatus() {
     bool on = enabled("input-buffer-enabled");
     g_status->setVisible(on);
     if (!on) return;
-
     if (g_bufferPending) {
         auto message = fmt::format("INPUT BUFFER  •  {} TICKS", g_ticksRemaining);
         g_status->setString(message.c_str());
@@ -59,9 +57,7 @@ class $modify(ElementsSprite, CCSprite) {
         if (enabled("performance-enabled")) {
             auto size = getContentSize();
             if (getOpacity() == 0 || getScaleX() == 0.f || getScaleY() == 0.f ||
-                size.width <= 0.f || size.height <= 0.f) {
-                return;
-            }
+                size.width <= 0.f || size.height <= 0.f) return;
         }
         CCSprite::draw();
     }
@@ -93,7 +89,6 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
             return;
         }
 
-        // Capture an airborne jump press instead of sending it immediately.
         if (down && !player->m_isOnGround) {
             if (!g_bufferPending) {
                 g_bufferPending = true;
@@ -104,8 +99,6 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
             return;
         }
 
-        // Remember the physical release, but don't send a release for a press
-        // that has not yet been delivered to the game.
         if (!down && g_bufferPending) {
             g_userHoldingJump = false;
             return;
@@ -117,8 +110,6 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
     void update(float dt) {
         GJBaseGameLayer::update(dt);
 
-        // A buffered press whose physical release happened in midair becomes
-        // a short tap: release it on the following gameplay update.
         if (g_releaseBufferedTap) {
             g_releaseBufferedTap = false;
             GJBaseGameLayer::handleButton(false, kJumpButton, true);
@@ -128,7 +119,6 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
             updateStatus();
             return;
         }
-
         if (!enabled("input-buffer-enabled")) {
             clearBuffer();
             return;
@@ -140,31 +130,24 @@ class $modify(ElementsGameLayer, GJBaseGameLayer) {
             return;
         }
 
-        // This counter advances once per gameplay update, not by elapsed time.
         if (player->m_isOnGround) {
             g_bufferPending = false;
             g_ticksRemaining = 0;
             GJBaseGameLayer::handleButton(true, kJumpButton, true);
-            if (!g_userHoldingJump) {
-                g_releaseBufferedTap = true;
-            }
+            if (!g_userHoldingJump) g_releaseBufferedTap = true;
             updateStatus();
             return;
         }
 
         --g_ticksRemaining;
-        if (g_ticksRemaining <= 0) {
-            clearBuffer();
-        } else {
-            updateStatus();
-        }
+        if (g_ticksRemaining <= 0) clearBuffer();
+        else updateStatus();
     }
 };
 
 class $modify(ElementsPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
-
         auto win = CCDirector::sharedDirector()->getWinSize();
         g_status = CCLabelBMFont::create("INPUT BUFFER  •  READY", "bigFont.fnt");
         if (g_status) {
