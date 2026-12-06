@@ -7,7 +7,7 @@
   "name": "Elements Tools",
   "version": "v1.0.0",
   "developer": "elementinthecode",
-  "description": "A lightweight Geometry Dash utility mod with a configurable input buffer and conservative rendering fast-outs.",
+  "description": "A lightweight Geometry Dash utility mod with a configurable tick-based input buffer and conservative rendering fast-outs.",
   "tags": [
     "gameplay",
     "utility",
@@ -25,22 +25,16 @@
     },
     "input-buffer-enabled": {
       "name": "Enable Input Buffer",
-      "description": "For landing-based modes, holds a jump press until the player lands or the buffer window expires. The status indicator appears automatically while enabled.",
+      "description": "Buffers airborne jump presses for a set number of gameplay ticks. The indicator appears automatically while enabled.",
       "type": "bool",
       "default": true
     },
-    "input-buffer-window": {
-      "name": "Input Buffer Window (ms)",
-      "description": "Maximum time to hold a landing-mode input. Lower values are more conservative.",
-      "type": "int",
-      "default": 150,
-      "min": 25,
-      "max": 500,
-      "control": {
-        "arrows": true,
-        "slider": true,
-        "slider-step": 25
-      }
+    "input-buffer-ticks": {
+      "name": "Input Buffer Length (ticks)",
+      "description": "Number of gameplay update ticks to keep an airborne jump press buffered.",
+      "type": "string",
+      "default": "8",
+      "one-of": ["2", "4", "8", "16", "32"]
     }
   }
 }
