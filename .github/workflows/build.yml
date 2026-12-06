@@ -1,0 +1,17 @@
+name: Build Elements Tools
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Windows Geode mod
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          target: win
+          upload: true
