@@ -1,16 +1,44 @@
 name: Build Elements Tools
+
 on:
   push:
     branches: ["**"]
   workflow_dispatch:
+
 jobs:
   build:
-    name: Build Windows Geode mod
-    runs-on: ubuntu-latest
+    name: Build Windows Geode mod for GD 2.2081
+    runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: geode-sdk/build-geode-mod-docker@v1
+      - uses: actions/checkout@v4
+
+      - name: Install Geode CLI
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/geode-sdk/cli/releases/download/v4.0.2/geode-cli-v4.0.2-win.zip" -OutFile geode-cli.zip
+          Expand-Archive geode-cli.zip -DestinationPath geode-cli
+          $cli = Get-ChildItem geode-cli -Recurse -Filter geode.exe | Select-Object -First 1
+          if (-not $cli) { throw "Geode CLI executable was not found in the release archive." }
+          $cli.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install Geode SDK 5.11.2
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $env:GITHUB_WORKSPACE "geode-sdk"
+          geode sdk install $sdk
+          geode sdk update 5.11.2
+          geode sdk install-binaries --platform windows --version 5.11.2
+          "GEODE_SDK=$sdk" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Upload .geode
+        uses: actions/upload-artifact@v4
         with:
-          target: win
-          sdk: "5.11"
-          upload: true
+          name: Elements-Tools-Windows-GD-2.2081
+          path: build/**/*.geode
+          if-no-files-found: error
